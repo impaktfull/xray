@@ -58,6 +58,10 @@ The [MCP server](/app/mcp) is off until you switch it on. When it runs:
 
 What an assistant reads goes to that assistant and its model provider. Keep the redaction rules on for anything you would not paste into a chat.
 
+## Masked headers
+
+Credential headers such as `Authorization` and `Cookie` are [masked in your app](/guides/network-inspection#masking-credentials) before a call is stored, so the desktop app shows `Bearer …a1b2`. Your app keeps the original in memory and hands it to a connected desktop app only when someone copies that header, over the protected connection that needs the pairing code or password and a license. It is never shown, stored in a session, exported or given to an AI assistant. Pass `revealRedactedHeaders: false` to keep every masked value on the device.
+
 ## Exports
 
 [Exports](/app/sessions-and-export) start redacted: tokens, cookies, passwords and the values your rules name are replaced with `●●●●`, also in URLs, in URLs inside headers, and in GraphQL variables. A cURL export is safe to paste into a terminal: text captured from your app always stays inside quotes or on its comment line.
