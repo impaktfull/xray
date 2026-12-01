@@ -210,13 +210,62 @@ final deviceInspector = XRayDeviceInspector(pages: [debugPage]);
 | `XRayButton` | none (`confirm`, `isDestructive`) | on press; return a message to show it as a toast |
 | `XRayInfo` | `String`, read-only | never |
 | `XRayQrCode` | `String`, read-only, drawn as a QR code (`description`) | never |
+| `XRayStatus` | `String` with an `XRayTone` (`ok`, `info`, `warning`, `error`, `neutral`), read-only | never |
+| `XRayTable` | rows of `String` cells under `columns`, read-only | never |
+| `XRayMultiSelect` | a `Set<String>` of option values | once, when the picker closes |
+| `XRayDateTime` | `DateTime?` (`date`, `dateTime`) or `XRayTimeOfDay?` (`time`), `null` is "Not set" (`min`, `max`) | on Apply, Not set or clear |
+| `XRayAction` | a form of `XRayActionField`s (`buttonLabel`, `confirm`, `isDestructive`) | on run, with `XRayActionValues`; return a message to show it under the button |
 | `XRaySectionHeader` | none; groups the controls below it | never |
 
+- **More controls.** Statuses, a table, several options, a date or time, and a button with a form:
+
+  ```dart
+  XRayStatus(
+    label: 'Sync',
+    value: () => sync.isRunning ? 'Syncing' : 'Up to date',
+    tone: () => sync.hasErrors ? XRayTone.error : XRayTone.ok,
+  ),
+  XRayTable(
+    label: 'Pending uploads',
+    columns: const ['File', 'Size'],
+    rows: () => [for (final u in uploads.pending) [u.name, u.sizeLabel]],
+  ),
+  XRayMultiSelect(
+    id: 'experiments',
+    label: 'Experiments',
+    options: const [XRayOption('new_checkout', 'New checkout')],
+    value: () => experiments.enabled,
+    onChanged: experiments.enable,
+  ),
+  XRayDateTime(
+    id: 'now',
+    label: 'Pretend it is',
+    value: () => clock.override,
+    onChanged: (when) => clock.override = when,
+    overridden: () => clock.override != null,
+  ),
+  XRayAction(
+    id: 'credits',
+    label: 'Add credits',
+    fields: [
+      XRayActionField.number('amount', label: 'Amount', initial: 100, min: 1, max: 10000),
+      XRayActionField.text('note', label: 'Note', isRequired: false),
+    ],
+    buttonLabel: 'Add',
+    onRun: (values) async {
+      await credits.add(values.int('amount'));
+      return 'Added ${values.int('amount')} credits';
+    },
+  ),
+  ```
+
+  Statuses next to each other share one card. A table shows 8 rows and scrolls the rest; a page carries at most 500 rows and says how many there are in all. A multi-select sends the whole set once, when its picker closes. Action fields (`text`, `number`, `select`, `toggle`, `dateTime`) are no page state: they keep what was typed until the tab closes and only reach the app when the action runs, checked first. Read an optional field with `values.has('id')` before `int`, `double`, `dateTime` or `timeOfDay`.
+- **Dates and times** are on the device's clock: a `date` is midnight, a `time` an `XRayTimeOfDay`. The desktop app names the device's time zone next to them; pure Dart can't read its IANA name, so pass one, e.g. `XRayDeviceInspector(timeZone: FlutterTimezone.getLocalTimezone, …)`. Without it the zone's abbreviation (`CET`) shows.
 - **QR codes.** The desktop app draws the text as a QR code, black on white whatever the theme, so another phone can scan a deep link, an invite or a sign-in link. Click it to show it full screen; **Copy text** and **Copy image** copy it. Up to 2,953 bytes fit; longer text shows its size instead of a code. Older desktop apps show "Update xRay to use this control" instead.
 - **Overridden.** Pass `overridden` to say when a value differs from your app's own. The control then shows **Overridden**, and the drawer's footer counts it with the quick settings and flags.
 - **Reset all** calls each page's `onReset`, which puts every value of that page back. A page without `onReset` is left alone.
 - **Values that change in the app.** When your app changes one of these values itself, call `debugPage.notifyChanged()`. A connected desktop app reads the page again. Calls within 100 ms count as one.
-- **Refusing a value.** The inspector checks types, slider ranges and option values before your callback runs. To refuse a value with a message of your own, throw `XRayDeviceActionException.invalid('Must start with https://')`. Anything a callback throws is shown next to the control.
+- **Refusing a value.** The inspector checks types, slider and date ranges, option values and action fields before your callback runs. To refuse a value with a message of your own, throw `XRayDeviceActionException.invalid('Must start with https://')`. Anything a callback throws is shown next to the control.
 - **Ids.** Page ids are unique per inspector and control ids are unique per page. Use letters, digits, `_` and `-`. Getters and callbacks may be async. Store the values yourself if they should survive a restart.
 
 ## In the desktop app
