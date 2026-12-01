@@ -1,6 +1,6 @@
 ---
 title: Sessions and export
-description: Hand a reproducible bug to a teammate. Export a session as an .xray file or HAR, open .xray files read-only, and export a single call as cURL or Markdown, with secrets redacted.
+description: Hand a reproducible bug to a teammate. Export a session as an .xray file or HAR, open .xray files read-only, and export a single call as an image, cURL or Markdown, with secrets redacted.
 ---
 
 Found a bug? Record what your app did and hand it to a teammate: a developer, QA or someone on the backend team. They open it in their own xRay and see the same calls, logs and key-value changes, without running your build.
@@ -35,18 +35,31 @@ A session made by a newer version of xRay asks you to update xRay first.
 
 ## Export a single call
 
-To hand over one call, for example to replay it in a terminal or paste it into a ticket:
+To hand over one call, for example to share it in a chat, replay it in a terminal or paste it into a ticket:
 
 - click the export button in the call's summary bar, or press ⌘E (Ctrl+E on Windows and Linux);
-- right-click a call and choose **Export Call…**, **Copy as cURL…**, **Copy as Markdown…** or **Copy URL**;
-- or use **Export call…** in the command menu.
+- right-click a call and choose **Export Call…**, **Copy as Image**, **Copy as cURL…**, **Copy as Markdown…** or **Copy URL**;
+- or use **Export call…** or **Copy call as Image** in the command menu. **Copy as Image** also has its own shortcut: ⇧⌘C (Ctrl+Shift+C on Windows and Linux).
 
 **Export Call** shows a preview in the **Format** you pick:
 
+- **Image**: a picture of the call, made to paste into Slack or a ticket. See [Export a call as an image](/app/sessions-and-export#export-a-call-as-an-image).
 - **cURL**: a command you can paste in a terminal to send the call again. Parts that cannot be replayed, such as binary bodies, are listed in a comment above it.
 - **Markdown**: a summary table, the headers, and the bodies in code blocks, ready for a ticket, pull request or chat. GraphQL operations include their query and variables, and WebSocket messages are listed.
 
 **Copy** puts it on the clipboard; **Save to File…** saves a `.sh` or `.md` file. A WebSocket connection can't be replayed with one curl command, so it is exported as Markdown.
+
+### Export a call as an image
+
+An image is the clearest way to show a call to someone: the method, URL, status, duration and time on top, with the request and the response side by side below, in xRay's colours. It is a PNG, 1000 px wide at twice the resolution, with the xRay logo and **Shared from xRay** at the bottom.
+
+- **Choose what goes in** under **In the image**: the request's and the response's headers and body. They start on the tabs you have open in the detail pane. A part with nothing in it, such as the body of a `GET`, is left out.
+- **JSON looks the way you left it.** Objects and arrays you collapsed in the detail pane are collapsed in the image too, shown as `{…} 5 keys` or `[…] 120 items`. Collapse what doesn't matter to keep the image short.
+- **Nothing is cut off.** Every line of what you chose is in the image, however long, and long values wrap. GraphQL operations show their query and variables, and WebSocket connections their messages.
+- **Too big for one image?** An image can be at most 25,000 px on its longest side, the most Slack still previews. When the call doesn't fit, **Export Call** says which part is too big and offers **Use Markdown**; leave that part out or collapse it in the detail pane to make it fit.
+- **Copy Image** puts the PNG on the clipboard; **Save as PNG…** saves it. **Copy as Image** copies straight away with what you chose last.
+
+Images are redacted with the same [redaction rules](/app/sessions-and-export#redaction-rules) as the other formats, so a token in a response body is hidden, unlike in a screenshot. The bottom of the image says how many values were redacted.
 
 ## Redaction rules
 
