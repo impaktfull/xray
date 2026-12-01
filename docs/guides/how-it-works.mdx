@@ -103,7 +103,7 @@ Leave `discoveryPort` at its default unless your network needs a different one. 
 
 ## Android emulators and simulators
 
-Apps in an Android emulator on the same computer are found automatically: the desktop app talks to the emulator directly, so you don't need `adb forward`. Apps in the iOS Simulator and desktop apps on the same computer share its network and are found like any other app.
+Apps in an Android emulator on the same computer are found automatically: the desktop app talks to the emulator directly, so you don't need `adb forward`. Apps in the iOS Simulator and desktop apps on the same computer share its network and are found like any other app. The desktop app also checks the inspector's ports on the computer itself, so these apps are listed with their app and device name even when discovery cannot reach them, for example on a VPN (see [Working on a VPN](/guides/how-it-works#working-on-a-vpn)).
 
 ## Troubleshooting discovery
 
@@ -116,7 +116,7 @@ Discovery only works when your computer can reach the device directly on the loc
 - the device is only on mobile data, or the computer and the device are on different Wi-Fi networks;
 - they are on different subnets of the same network (for example a separate guest network, or Wi-Fi and wired networks that are routed rather than bridged);
 - the network isolates devices from each other ("client isolation" or "AP isolation", common on guest, hotel, conference and corporate Wi-Fi);
-- the computer or the device is connected to a VPN that routes local traffic;
+- the computer or the device is connected to a VPN that routes local traffic (see [Working on a VPN](/guides/how-it-works#working-on-a-vpn) for what still works);
 - a firewall on the computer blocks incoming UDP for the xRay desktop app.
 
 A phone sharing a hotspot with the computer usually works, because both are on the hotspot's own network. Some hotspots isolate their clients; if so, connect manually.
@@ -126,6 +126,16 @@ A phone sharing a hotspot with the computer usually works, because both are on t
 **Several apps on one Android device.** Each app in the foreground is listed separately. An xRay app in the background cannot answer. Bring the app you want to inspect to the front and scan again.
 
 To find your device's IP address: on Android, open **Settings → Network & internet → Internet**, tap your Wi-Fi network and look for **IP address** (the path differs slightly between manufacturers); on iOS, open **Settings → Wi-Fi** and tap the **ⓘ** next to the network.
+
+### Working on a VPN
+
+Many VPNs send all of the computer's traffic through the tunnel, including the broadcast the desktop app uses to look for apps. A scan then finds nothing on the network, but xRay keeps working:
+
+- **Apps on the same computer** (the iOS Simulator, Android emulators and desktop builds) are found by checking the inspector's ports on the computer itself. They are listed with their app and device name, as without the VPN.
+- **A phone or tablet on the same Wi-Fi** usually still shows up: its app announces itself when it starts, from the device's own network, which the VPN does not touch. If it does not appear, restart the app or [connect manually](/guides/how-it-works#connecting-manually).
+- **A manual connection** works as long as the VPN lets the computer reach the local network. Most VPN apps have a setting for this, often called *local network access* or *split tunneling*.
+
+Once connected, the tab shows the app's name and device, whichever way it was found. The names come from the app itself, so they need neither discovery nor a password.
 
 ## Connecting manually
 
