@@ -39,7 +39,7 @@ XRayNetworkDioInterceptor.attach(dio, inspector: networkInspector);
 
 The order does not matter: call `attach` before or after adding your own interceptors. xRay puts itself in front of `dio.interceptors` and runs your interceptors itself, once per request and in the same order, so it sees how every request ended:
 
-- A request another interceptor rejects shows as failed, with the error it was rejected with and the note "Rejected by interceptor".
+- A request another interceptor rejects shows as failed, with the error it was rejected with and the note "Rejected by interceptor". A `DioException` with neither a `message` nor an `error` shows as "DioException [unknown] without a message or cause: probably rejected by an interceptor or by the app itself". Give the exceptions you create a message, `DioException(requestOptions: options, message: 'Lock is busy')`, and xRay shows why.
 - A request another interceptor answers itself, for example from a cache, shows as successful, with that response and the note "Resolved by interceptor".
 - A cancelled request shows as failed with the note "Cancelled".
 - Every other request is recorded as it went over the network, with the headers and body your interceptors actually sent.
