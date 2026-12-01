@@ -40,6 +40,7 @@ final inspector = XRayNetworkInspector(enableHttpOverride: true);
 | `id` | `String` | Identifies the inspector to the desktop app. Derived from `title` unless you pass one |
 | `enableHttpOverride` | `bool` | Captures every `dart:io` HTTP call and WebSocket. Only one inspector can enable it. Ignored on web |
 | `redactHeaders` | `Set<String>` | Headers whose values are masked (default: `defaultRedactedHeaders`: `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`). Pass `{}` to record them in full |
+| `revealRedactedHeaders` | `bool` | Lets a connected desktop app copy the original value of a masked header on request (default: `true`). See [Copying the full value](/guides/network-inspection#copying-the-full-value) |
 | `redactBody` | `XRayBodyRedactor?` | Rewrites request and response bodies before they are stored; return `null` to store nothing |
 | `maxCalls` | `int` | Keeps the newest calls (default: `1000`) |
 | `maxWebSocketMessages` | `int` | Messages kept per WebSocket connection (default: `500`) |

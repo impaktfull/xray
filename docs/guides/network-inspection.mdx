@@ -59,6 +59,18 @@ final networkInspector = XRayNetworkInspector(
 );
 ```
 
+### Copying the full value
+
+The desktop app shows a masked header as masked, also in screenshots and exports. When you need the real value, for example to replay the call or decode the token, right-click the header and choose **Copy value**, **Copy name: value** or **Copy all headers**: on a masked header the desktop app asks your app for the original at that moment, over the same protected connection, and copies it in full. The menu says so with **Full value, fetched from the app**, and the toast with **Full value copied**.
+
+Your app keeps the originals in memory only, for the calls it still holds, and only for the headers it masked. Nothing else changes: the desktop app never shows or stores the full value, and session files, single-call exports and [AI assistants](/app/mcp) get the masked value.
+
+The masked value is copied instead, and the toast says why, when the call is in a recorded session or a disconnected tab, when your app uses an `xray_inspector` older than this feature, when the call is no longer in your app's history, or when your app turned it off. To never let a masked value leave the device, pass `revealRedactedHeaders: false`:
+
+```dart
+XRayNetworkInspector(revealRedactedHeaders: false);
+```
+
 Bodies are recorded as they are. To hide secrets in them, such as the tokens of a sign-in response, pass `redactBody`. It gets the call and each body, and returns what to store, or `null` to store nothing:
 
 ```dart
