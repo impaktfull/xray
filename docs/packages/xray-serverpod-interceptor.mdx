@@ -62,9 +62,23 @@ final success = await uploader.uploadByteData(bytes);
 
 The upload shows up as `Upload avatar.png` with its size, destination, duration and whether it succeeded.
 
-## Not captured yet
+## Streaming methods
 
-**Streaming methods and streams** run over a WebSocket that Serverpod opens without any hook for other packages, so they do not show up. This needs a client interceptor in Serverpod ([serverpod/serverpod#5141](https://github.com/serverpod/serverpod/issues/5141)); the package will switch to it once it ships.
+Every streaming method shows up as its own entry, badged `POD` and titled by endpoint and method (`chat.listen`), while it runs and after it closed:
+
+- **Request:** the server, whether it was opened signed in (and the user id of a JWT session), and the arguments it was opened with.
+- **Messages:** every message in both directions with its time: the open and its answer, each object the server streams, the input streams your app sends (by parameter), and the close.
+- **Outcome:** done, refused by the server (endpoint not found, not authorized, ...), a `SerializableException` by class name, or "Connection lost" with the close code when the WebSocket dropped.
+
+Serverpod runs all streaming methods of a client over one WebSocket at `/v1/websocket`. The client asks the network inspector to capture only that connection, also without `enableHttpOverride`; nothing else of your app is captured. The connection itself is hidden from the list: **Show connection** on a stream opens it, with the keep-alive and the messages of every stream.
+
+- The auth key a stream is opened with is masked like the `authorization` header of a method call. Copying it fetches the full value from the app.
+- Each stream keeps its newest 500 messages, and each message its first 32 KB. A message that was cut off is only on the connection.
+- `dart:io` sets up the client behind WebSockets once per isolate. Create the Serverpod client with `XRayServerpodHttpClient` before your app opens its first WebSocket, or streams may not be captured.
+- Pass `captureStreams: false` to leave streaming methods out.
+- Not on Flutter web, and not for streams opened from a background isolate.
+
+Serverpod has no hook for this yet. Once its client interceptor ships ([serverpod/serverpod#5141](https://github.com/serverpod/serverpod/issues/5141)), the package switches to it.
 
 ## Using it together with `enableHttpOverride`
 

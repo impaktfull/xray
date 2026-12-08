@@ -150,7 +150,7 @@ The calls show up in the same network inspector, labelled with the isolate's `de
 
 ## Serverpod
 
-Pass an `XRayServerpodHttpClient` to your generated Serverpod client to see its calls by endpoint and method (`user.getProfile`), with readable arguments, results and server exceptions:
+Pass an `XRayServerpodHttpClient` to your generated Serverpod client to see its calls by endpoint and method (`user.getProfile`), with readable arguments, results and server exceptions. Streaming methods show up too, each as its own entry with its messages:
 
 ```dart
 final client = Client(
@@ -256,7 +256,7 @@ Each captured call is an `XRayNetworkCall` with these fields:
 | `webSocketMessages`    | `List<XRayWebSocketMessage>?` | Messages of a WebSocket connection, oldest first |
 | `webSocketCloseCode`   | `int?`                        | Close code of a WebSocket connection once it closed |
 | `webSocketCloseReason` | `String?`                     | Reason sent with the close code |
-| `rpc`                  | `XRayRpcInfo?`                | What the call means to an RPC framework such as Serverpod: name, server, signed in, user id |
+| `rpc`                  | `XRayRpcInfo?`                | What the call means to an RPC framework such as Serverpod: name, server, signed in, user id, and for a streaming method its stream and connection |
 | `isolateName`          | `String?`                     | The background isolate that made the call; `null` for the main isolate |
 
 ## Multiple network inspectors
