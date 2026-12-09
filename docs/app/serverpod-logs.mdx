@@ -166,7 +166,7 @@ Server logs often hold personal data: email addresses, names, tokens in error me
 
 - Loaded sessions stay in memory only. xRay never writes them to disk; closing the tab drops them. Saved filters store the filters, never the results.
 - On screen, sessions show as the server stored them.
-- **Copy as JSON**, copying a message and copying SQL go through your redaction rules from **Settings → Privacy & data**, plus **Mask emails and tokens in text**, which masks email addresses, bearer tokens, JWTs and the connection's own secret in messages, SQL and stack traces. It is on by default.
+- **Copy as JSON**, copying a message and copying SQL go through your redaction rules from **Settings → Privacy & data**, and mask email addresses, bearer tokens, JWTs and the connection's own secret in messages, SQL and stack traces. The toast says what was masked; **Copy unmasked** in it copies that one item as it is.
 
 ## New-error notifications
 
