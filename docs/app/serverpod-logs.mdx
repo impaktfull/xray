@@ -1,0 +1,179 @@
+---
+title: Serverpod logs
+description: Read the session logs of your Serverpod server in xRay. Log lines, database queries and errors per call, read through the server's Insights API with your own service secret.
+---
+
+<Info>
+Serverpod logs is an experimental feature. Turn it on under **Settings → Experimental**; it then shows up in **New session**.
+</Info>
+
+A **Serverpod logs** session opens a tab with the session logs of your Serverpod server: every call, future call or stream the server recorded, with its log lines, its database queries and its error. xRay reads them from the server's **Insights server**, the same API Serverpod's Insights app uses, with the server's service secret. Nothing goes through xRay's servers.
+
+## Turn on the Insights server
+
+xRay needs the server to run its Insights server and store session logs in a database:
+
+- An `insightsServer` block in `config/<run mode>.yaml`, for example `config/development.yaml`:
+
+  ```yaml
+  insightsServer:
+    port: 8081
+    publicHost: localhost
+    publicPort: 8081
+    publicScheme: http
+  ```
+
+- A database. Serverpod stores session logs in Postgres; a server without a database, or with SQLite, has nothing to show.
+- A service secret. On Serverpod 4.2 it must be longer than 20 characters, or the Insights server doesn't start. Older versions accept a shorter one.
+
+Use the Insights port (8081 by default) in xRay, not the API port (8080) or the web port (8082).
+
+## Connect to your server
+
+Open **New session → Serverpod logs** and fill in:
+
+- **Name**, for example "Staging".
+- **Insights address**, a full URL such as `http://localhost:8081/`. `https` works too. For a plain `http` address on another computer, xRay warns that the secret travels unencrypted and asks you to confirm.
+- **Service secret**, see below.
+
+**Test connection** makes one call and says what went wrong: the server can't be reached, the secret isn't accepted, or the address isn't an Insights server. xRay doesn't follow a redirect to another address, so the secret only goes to the address you entered.
+
+Turn on **This is a production server** for a production connection. Its tab shows a **PRODUCTION** badge, Live asks the server less often, and xRay never changes what that server records.
+
+Connections are saved on this computer, so you can reopen them with one click. Manage them under **Settings → Connections → Serverpod servers**: edit, test, replace the secret, link a project, or remove a server.
+
+### Fill in from project
+
+When the server project is on this computer, **Fill in from project…** takes the details from it. Pick the server project folder, the one with `config/` and `lib/src/`, and a run mode from `config/`. xRay fills in the Insights address from the `insightsServer` block, the service secret from `config/passwords.yaml`, the name from the run mode, and **This is a production server** for the `production` run mode. The project is linked to the connection at the same time (see [Link the server's code](#link-the-servers-code)).
+
+What xRay can't find, it says: a run mode without an `insightsServer` block, or no secret for that run mode in `passwords.yaml`, which is common for production.
+
+## The service secret
+
+The service secret is `serviceSecret` in the server's `config/passwords.yaml`, under the run mode or under `shared`:
+
+```yaml
+shared:
+  serviceSecret: <a secret longer than 20 characters>
+
+production:
+  serviceSecret: <the production secret>
+```
+
+The `SERVERPOD_SERVICE_SECRET` environment variable overrides the file on the server. If the server uses it, paste that value instead.
+
+On **Serverpod Cloud**, the Insights address is `https://<project id>.insights.serverpod.space/`, which `serverpod cloud status` prints. Serverpod Cloud doesn't show its secret, so set your own and paste it into xRay:
+
+```sh
+serverpod cloud password set serviceSecret
+```
+
+The secret gives full Insights access to your server. xRay keeps it:
+
+- only in the OS credential store: the macOS login keychain, Windows Credential Manager, or the Secret Service on Linux. If storing it fails, the connection isn't saved;
+- never in xRay's settings file, logs, crash reports, feedback, exports, MCP or error messages;
+- masked in the setup, and never shown in the tab. **Replace…** pastes a new one without showing the old one;
+- sent only to the address of that connection, never to xRay's servers or anywhere else.
+
+Removing a server deletes its secret from the credential store.
+
+## Sessions
+
+The tab lists the server's sessions, newest first: status (error, slow, open), time, endpoint and method (or the future call's name), duration, number of log lines and queries, and the user. **Load older** fetches older sessions.
+
+- **Filter** on endpoint, method, **Errors**, **Slow**, **Open**, time range, minimum log level and text. Endpoint, method, errors, slow, open and the time range filter on the server; level and text filter the sessions already loaded, because the Insights API can't. Save a filter to reuse it.
+- **Session detail** shows the session's server, time, duration, user and error with its stack trace, and one timeline of its log lines and queries in the order they ran. **Copy as JSON**, or copy one message or query.
+- **Log lines** view flattens the loaded sessions into one list of log lines, like a console. Click a line to open its session.
+- **Live** adds new sessions as the server records them, and refreshes open sessions until they close. It only asks the server while the tab is visible and xRay is the active window, asks less often when nothing happens, and pauses after 10 minutes without input.
+- A cluster shows a **Server** column when the sessions come from more than one server.
+
+Times are shown in your computer's time zone; hover a time to see it in UTC, as the server stores it.
+
+## What the server records
+
+In development, Serverpod records every session. Outside development, it only records **slow sessions, failed sessions and sessions that write a log line**, at level `info`. A fast call that logs nothing isn't stored, so it doesn't show in xRay either. The tab says so above the list.
+
+The **Logging** popover shows the server's log settings: the log level, whether all sessions or only slow and failed ones are recorded, queries, slow thresholds and overrides per endpoint. **Record all sessions** makes the server record every session, after a confirmation that names the server. It changes what that server writes to its database for everyone, until you change it back or the server restarts with other settings. On a connection marked as production, the popover only shows the settings.
+
+## Reach a server that isn't public
+
+Locally the Insights port is open. On staging and production it usually isn't: it sits behind a firewall, inside a cluster or on a private network.
+
+xRay connects to the address you give it and opens no tunnels itself. Make the Insights port reachable on your computer first, then enter that address as the **Insights address**.
+
+**A VPN.** When your VPN gives your computer access to the server's network, use the server's address inside it, for example `http://10.0.3.12:8081/`.
+
+**Port forwarding.** Forward the port with the tool you already use, then connect to `http://localhost:18081/`. With an SSH app such as Termius, set up a local port forward to the Insights port; from a terminal:
+
+```sh
+# SSH
+ssh -N -L 18081:10.0.3.12:8081 deploy@bastion
+
+# Kubernetes
+kubectl port-forward svc/shop-server 18081:8081
+
+# Google Compute Engine
+gcloud compute ssh shop-vm -- -N -L 18081:localhost:8081
+
+# AWS SSM
+aws ssm start-session --target i-0abc \
+  --document-name AWS-StartPortForwardingSession \
+  --parameters portNumber=8081,localPortNumber=18081
+```
+
+**How do I reach my server?** in the setup shows the same commands.
+
+## Link the server's code
+
+Link the server project folder on this computer, in the setup with **Fill in from project…** or later from the session detail with **Link project…**. xRay reads it locally; nothing is uploaded. The session detail then shows:
+
+- the endpoint method's file and line, with its signature;
+- the models in that signature, read-only, with their fields;
+- links from the stack trace to the server's own files and lines;
+- **Open in editor**, which opens the file at that line in VS Code, Cursor, IntelliJ or the system default. Choose under **Settings → Connections → Serverpod servers**.
+
+When your local code and the server's don't list the same endpoints and methods, xRay warns that your local code differs from the server, because the lines might not match what runs there.
+
+Without a linked project, xRay still lists every endpoint and method of the server, also those without a loaded session. It reads them from the server's generated `lib/src/generated/protocol.yaml` through Insights' `fetchFile`, which Serverpod allows by default.
+
+<Warning>
+Serverpod can also serve your code files through Insights when you add them to `filesWhitelistedForInsights`. That exposes your source code to anyone with the secret through the Insights port. xRay doesn't need it.
+</Warning>
+
+## Supported versions
+
+Serverpod **1.0 and later**. A few features need a newer server:
+
+| Feature | From |
+| ------- | ---- |
+| Sessions, log lines, queries, filters | 1.0 |
+| Endpoint list from `protocol.yaml` (`fetchFile`) | 1.2 |
+| Time range filtered on the server | 4.0 |
+| Open sessions | 4.0 |
+
+On 1.0 and 1.1, xRay lists the endpoints of the loaded sessions instead.
+
+## Privacy
+
+Server logs often hold personal data: email addresses, names, tokens in error messages, and values in SQL.
+
+- Loaded sessions stay in memory only. xRay never writes them to disk; closing the tab drops them. Saved filters store the filters, never the results.
+- On screen, sessions show as the server stored them.
+- **Copy as JSON**, copying a message and copying SQL go through your redaction rules from **Settings → Privacy & data**, and mask email addresses, bearer tokens, JWTs and the connection's own secret in messages, SQL and stack traces. The toast says what was masked; **Copy unmasked** in it copies that one item as it is.
+
+## New-error notifications
+
+Turn on **Notify me about new errors** in the tab's menu to get a desktop notification when Live finds a new failed session while xRay isn't the active window. Click it to open the session. It is off by default, set per connection, and sends at most one notification per connection every 30 seconds.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| -------- | ------ |
+| ⌘L | Live |
+| ⌘⇧L | Log lines view |
+| ⌘E | Errors only |
+| ⌘1–9 | Saved filters |
+| ⌘O | Open in editor |
+| ⌘R | Refresh |
+
+On Windows and Linux, use Ctrl where it says ⌘.
