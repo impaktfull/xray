@@ -99,18 +99,11 @@ The **Logging** popover shows the server's log settings: the log level, whether 
 
 Locally the Insights port is open. On staging and production it usually isn't: it sits behind a firewall, inside a cluster or on a private network.
 
-### Route: SSH tunnel
+xRay connects to the address you give it and opens no tunnels itself. Make the Insights port reachable on your computer first, then enter that address as the **Insights address**.
 
-Set **Route** to **SSH tunnel** and fill in:
+**A VPN.** When your VPN gives your computer access to the server's network, use the server's address inside it, for example `http://10.0.3.12:8081/`.
 
-- **SSH host**, `user@host` or a host from `~/.ssh/config`, and its port;
-- **Insights address, seen from that host**, for example `http://10.0.3.12:8081/`.
-
-xRay opens the tunnel when a tab of the connection opens, and closes it with the last one. It runs your computer's own `ssh`, so your keys, your SSH agent and `~/.ssh/config` work as in a terminal. It runs `ssh` in batch mode: it never asks for or stores a password or key passphrase, so a key with a passphrase must be in your agent (`ssh-add`). It never accepts an unknown host key either: connect once with `ssh` in a terminal to check and save the fingerprint. A tunnel that drops is reopened on its own.
-
-### Port forwarding
-
-Or forward the port yourself, and connect with **Route: Direct** to `http://localhost:18081/`:
+**Port forwarding.** Forward the port with the tool you already use, then connect to `http://localhost:18081/`. With an SSH app such as Termius, set up a local port forward to the Insights port; from a terminal:
 
 ```sh
 # SSH
@@ -128,7 +121,7 @@ aws ssm start-session --target i-0abc \
   --parameters portNumber=8081,localPortNumber=18081
 ```
 
-A VPN works too: use the address it gives you.
+**How do I reach my server?** in the setup shows the same commands.
 
 ## Link the server's code
 
